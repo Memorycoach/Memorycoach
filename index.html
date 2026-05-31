@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MemoryCoach — Ce que tes SMS disent de toi</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #08080c;
+    --deep: #0e0e16;
+    --card: #13131f;
+    --border: #1e1e32;
+    --gold: #f0c060;
+    --gold2: #e8a830;
+    --cream: #f5f0e8;
+    --muted: #6b6b88;
+    --text: #e8e8f0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* Ambient glow */
+  .glow-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .glow-orb-1 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(240,192,96,0.08) 0%, transparent 70%);
+    top: -100px; left: -100px;
+  }
+  .glow-orb-2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(120,80,200,0.06) 0%, transparent 70%);
+    bottom: 100px; right: -50px;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    padding: 20px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: linear-gradient(to bottom, rgba(8,8,12,0.9), transparent);
+    z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--gold);
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--cream); }
+  .nav-badge {
+    background: rgba(240,192,96,0.1);
+    border: 1px solid rgba(240,192,96,0.3);
+    color: var(--gold);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center;
+    padding: 120px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(240,192,96,0.08);
+    border: 1px solid rgba(240,192,96,0.2);
+    padding: 8px 18px; border-radius: 30px;
+    font-size: 12px; font-weight: 500;
+    color: var(--gold); letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 36px;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(38px, 7vw, 80px);
+    line-height: 1.05;
+    letter-spacing: -2px;
+    max-width: 800px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-sub {
+    font-size: clamp(16px, 2vw, 19px);
+    color: var(--muted);
+    max-width: 520px;
+    line-height: 1.7;
+    font-weight: 300;
+    margin-bottom: 48px;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  /* FORM */
+  .waitlist-form {
+    display: flex; gap: 0;
+    max-width: 460px; width: 100%;
+    animation: fadeUp 0.8s 0.3s ease both;
+    position: relative;
+  }
+  .waitlist-form input {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-right: none;
+    border-radius: 12px 0 0 12px;
+    padding: 16px 20px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .waitlist-form input:focus { border-color: var(--gold); }
+  .waitlist-form input::placeholder { color: var(--muted); }
+  .waitlist-form button {
+    background: var(--gold);
+    border: none;
+    border-radius: 0 12px 12px 0;
+    padding: 16px 24px;
+    color: var(--black);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s, transform 0.1s;
+    letter-spacing: 0.3px;
+  }
+  .waitlist-form button:hover { background: var(--gold2); }
+  .waitlist-form button:active { transform: scale(0.98); }
+
+  .form-note {
+    margin-top: 12px;
+    font-size: 12px; color: var(--muted);
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+
+  /* SUCCESS */
+  .success-msg {
+    display: none;
+    background: rgba(240,192,96,0.08);
+    border: 1px solid rgba(240,192,96,0.3);
+    border-radius: 12px;
+    padding: 16px 24px;
+    color: var(--gold);
+    font-size: 15px;
+    font-weight: 500;
+    max-width: 460px;
+    width: 100%;
+    text-align: center;
+  }
+
+  /* COUNTER */
+  .counter-strip {
+    margin-top: 60px;
+    display: flex; gap: 40px; flex-wrap: wrap; justify-content: center;
+    animation: fadeUp 0.8s 0.5s ease both;
+  }
+  .counter-item { text-align: center; }
+  .counter-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px; font-weight: 700;
+    color: var(--gold); line-height: 1;
+  }
+  .counter-label { font-size: 12px; color: var(--muted); margin-top: 4px; letter-spacing: 0.5px; }
+
+  /* SCROLL INDICATOR */
+  .scroll-hint {
+    position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    color: var(--muted); font-size: 11px; letter-spacing: 1px;
+    text-transform: uppercase; animation: fadeUp 1s 1s ease both;
+  }
+  .scroll-arrow {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--muted), transparent);
+    animation: scrollDrop 2s infinite;
+  }
+
+  /* SECTION */
+  section {
+    padding: 100px 24px;
+    max-width: 1000px;
+    margin: 0 auto;
+    position: relative; z-index: 1;
+  }
+
+  .section-label {
+    font-size: 11px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 16px; font-weight: 600;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 44px);
+    line-height: 1.15; letter-spacing: -1px;
+    margin-bottom: 20px;
+  }
+
+  /* PROBLEM */
+  .problem-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px; margin-top: 48px;
+  }
+  .problem-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 24px;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .problem-card:hover { border-color: rgba(240,192,96,0.3); transform: translateY(-4px); }
+  .problem-icon { font-size: 28px; margin-bottom: 14px; }
+  .problem-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  .problem-card p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+  /* HOW IT WORKS */
+  .steps {
+    display: flex; flex-direction: column; gap: 0;
+    margin-top: 48px; position: relative;
+  }
+  .steps::before {
+    content: '';
+    position: absolute; left: 24px; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+  }
+  .step {
+    display: flex; gap: 32px; align-items: flex-start;
+    padding: 32px 0; padding-left: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .step:last-child { border-bottom: none; }
+  .step-num {
+    width: 48px; height: 48px; flex-shrink: 0;
+    background: var(--card); border: 1px solid var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; color: var(--gold);
+    position: relative; z-index: 1;
+  }
+  .step-content h3 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+  .step-content p { font-size: 14px; color: var(--muted); line-height: 1.7; }
+  .step-tag {
+    display: inline-block; margin-top: 10px;
+    background: rgba(240,192,96,0.08);
+    border: 1px solid rgba(240,192,96,0.2);
+    padding: 4px 12px; border-radius: 20px;
+    font-size: 11px; color: var(--gold); font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  /* WHAT YOU GET */
+  .insights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px; margin-top: 48px;
+  }
+  .insight-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 18px;
+    display: flex; gap: 12px; align-items: flex-start;
+    transition: border-color 0.2s;
+  }
+  .insight-item:hover { border-color: rgba(240,192,96,0.3); }
+  .insight-emoji { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+  .insight-text { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .insight-text strong { color: var(--text); display: block; margin-bottom: 3px; font-size: 14px; }
+
+  /* PRIVACY */
+  .privacy-box {
+    background: var(--card);
+    border: 1px solid rgba(240,192,96,0.2);
+    border-radius: 20px;
+    padding: 48px;
+    margin-top: 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .privacy-box::before {
+    content: '🔒';
+    position: absolute; right: 40px; top: 40px;
+    font-size: 60px; opacity: 0.1;
+  }
+  .privacy-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px; margin-top: 28px;
+  }
+  .privacy-item {
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .privacy-check {
+    width: 20px; height: 20px; flex-shrink: 0;
+    background: rgba(240,192,96,0.15);
+    border: 1px solid rgba(240,192,96,0.4);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; color: var(--gold); margin-top: 2px;
+  }
+  .privacy-item p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .privacy-item strong { color: var(--text); }
+
+  /* PRICING */
+  .pricing-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px; margin-top: 48px;
+  }
+  .pricing-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px 28px;
+    position: relative;
+    transition: transform 0.3s;
+  }
+  .pricing-card:hover { transform: translateY(-6px); }
+  .pricing-card.featured {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, #13131f, #1a1a28);
+  }
+  .featured-badge {
+    position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    background: var(--gold); color: var(--black);
+    padding: 4px 16px; border-radius: 20px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .pricing-name { font-size: 13px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; }
+  .pricing-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 40px; font-weight: 700;
+    color: var(--gold); line-height: 1;
+  }
+  .pricing-price span { font-size: 16px; color: var(--muted); font-family: 'DM Sans', sans-serif; }
+  .pricing-desc { font-size: 13px; color: var(--muted); margin: 12px 0 20px; line-height: 1.6; }
+  .pricing-features { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .pricing-features li { font-size: 13px; color: var(--muted); display: flex; gap: 8px; }
+  .pricing-features li::before { content: '✓'; color: var(--gold); font-weight: 700; flex-shrink: 0; }
+
+  /* CTA FINAL */
+  .cta-final {
+    text-align: center;
+    padding: 100px 24px;
+    position: relative; z-index: 1;
+    background: linear-gradient(to bottom, transparent, rgba(240,192,96,0.03), transparent);
+  }
+  .cta-final h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(30px, 5vw, 56px);
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+  .cta-final p { font-size: 16px; color: var(--muted); margin-bottom: 40px; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 16px;
+    position: relative; z-index: 1;
+  }
+  footer p { font-size: 13px; color: var(--muted); }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a { font-size: 13px; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--gold); }
+
+  /* DIVIDER */
+  .divider {
+    width: 100%; height: 1px;
+    background: linear-gradient(to right, transparent, var(--border), transparent);
+    position: relative; z-index: 1;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+  @keyframes scrollDrop {
+    0% { opacity: 0; transform: scaleY(0); transform-origin: top; }
+    50% { opacity: 1; transform: scaleY(1); }
+    100% { opacity: 0; transform: scaleY(1); }
+  }
+
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 600px) {
+    nav { padding: 16px 20px; }
+    .waitlist-form { flex-direction: column; gap: 10px; }
+    .waitlist-form input { border-right: 1px solid var(--border); border-radius: 12px; }
+    .waitlist-form button { border-radius: 12px; padding: 14px; }
+    .privacy-box { padding: 28px 20px; }
+    footer { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="glow-orb glow-orb-1"></div>
+<div class="glow-orb glow-orb-2"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Memory<span>Coach</span></div>
+  <div class="nav-badge">🔒 Bêta privée</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Nouveau · Intelligence Artificielle</div>
+
+  <h1>Ce que tes SMS<br>disent <em>vraiment</em> de toi</h1>
+
+  <p class="hero-sub">
+    Notre IA analyse tes conversations SMS et révèle tes schémas émotionnels, tes relations toxiques, tes habitudes cachées — et comment tout changer.
+  </p>
+
+  <div class="waitlist-form" id="formWrap">
+    <input type="email" id="emailInput" placeholder="ton@email.com" />
+    <button onclick="window.location.href='paiement.html'">Commencer maintenant →</button>
+  </div>
+  <div class="success-msg" id="successMsg">
+    
+  </div>
+  <p class="form-note">🔒 Gratuit · Aucune carte bancaire · 100% privé</p>
+
+  <div class="counter-strip">
+    <div class="counter-item">
+      <div class="counter-num" id="cnt1">0</div>
+      <div class="counter-label">Inscrits sur liste d'attente</div>
+    </div>
+    <div class="counter-item">
+      <div class="counter-num">5 ans</div>
+      <div class="counter-label">De données analysées en moyenne</div>
+    </div>
+    <div class="counter-item">
+      <div class="counter-num">30s</div>
+      <div class="counter-label">Pour obtenir ton rapport</div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Découvrir</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- PROBLEM -->
+<section class="reveal">
+  <div class="section-label">Le problème</div>
+  <h2 class="section-title">Tu te répètes sans le savoir.<br>Tes SMS le prouvent.</h2>
+  <p style="color:var(--muted); font-size:16px; max-width:560px; line-height:1.7;">
+    Des années de conversations sur ton téléphone. Des milliers de messages. Une mine d'or sur ta personnalité que tu n'as jamais exploitée.
+  </p>
+
+  <div class="problem-grid">
+    <div class="problem-card">
+      <div class="problem-icon">🔄</div>
+      <h3>Les mêmes erreurs</h3>
+      <p>Tu reproduis les mêmes schémas dans tes relations sans t'en rendre compte. Tes SMS le montrent clairement.</p>
+    </div>
+    <div class="problem-card">
+      <div class="problem-icon">💔</div>
+      <h3>Les relations toxiques</h3>
+      <p>Certaines conversations drainent ton énergie. D'autres te nourrissent. As-tu déjà vraiment analysé lesquelles ?</p>
+    </div>
+    <div class="problem-card">
+      <div class="problem-icon">🧠</div>
+      <h3>Te connaître vraiment</h3>
+      <p>Les coachs coûtent 150€/séance. Les psys, des années. Tes données te connaissent déjà mieux qu'eux.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- HOW IT WORKS -->
+<section class="reveal">
+  <div class="section-label">Comment ça marche</div>
+  <h2 class="section-title">3 étapes.<br>30 secondes.</h2>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h3>Tu exportes tes SMS</h3>
+        <p>Sur Android, une simple app gratuite ("SMS Backup & Restore") exporte tout en 10 secondes. Sur iPhone, un outil rapide fait le travail. Aucune compétence technique requise.</p>
+        <span class="step-tag">⏱ 10 secondes</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h3>Tu uploades le fichier</h3>
+        <p>Tu glisses ton fichier sur MemoryCoach. Notre IA analyse tout localement — rien n'est envoyé sur nos serveurs. Tes données restent sur ton appareil.</p>
+        <span class="step-tag">🔒 100% local</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h3>Tu reçois ton rapport</h3>
+        <p>En 30 secondes, tu obtiens un rapport complet de ta personnalité, de tes relations, de tes habitudes — et un plan d'action personnalisé sur 30 jours.</p>
+        <span class="step-tag">✨ Rapport PDF complet</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- WHAT YOU GET -->
+<section class="reveal">
+  <div class="section-label">Ce que tu découvres</div>
+  <h2 class="section-title">Ton rapport révèle<br>l'invisible.</h2>
+
+  <div class="insights-grid">
+    <div class="insight-item">
+      <div class="insight-emoji">💬</div>
+      <div class="insight-text">
+        <strong>Ton style de communication</strong>
+        Es-tu direct, émotif, distant ou chaleureux selon les personnes ?
+      </div>
+    </div>
+    <div class="insight-item">
+      <div class="insight-emoji">❤️</div>
+      <div class="insight-text">
+        <strong>Tes vraies relations</strong>
+        Qui est toxique ? Qui te soutient vraiment ? Les chiffres ne mentent pas.
+      </div>
+    </div>
+    <div class="insight-item">
+      <div class="insight-emoji">😤</div>
+      <div class="insight-text">
+        <strong>Tes déclencheurs de stress</strong>
+        Quels sujets, quelles personnes font monter ta tension dans tes messages ?
+      </div>
+    </div>
+    <div class="insight-item">
+      <div class="insight-emoji">⏰</div>
+      <div class="insight-text">
+        <strong>Tes habitudes cachées</strong>
+        À quelle heure tu textes ? Quand tu procrastines ? Tes patterns horaires.
+      </div>
+    </div>
+    <div class="insight-item">
+      <div class="insight-emoji">📈</div>
+      <div class="insight-text">
+        <strong>Ton évolution sur 5 ans</strong>
+        As-tu changé ? En mieux ou en pire ? L'IA retrace ton évolution.
+      </div>
+    </div>
+    <div class="insight-item">
+      <div class="insight-emoji">🎯</div>
+      <div class="insight-text">
+        <strong>Ton plan 30 jours</strong>
+        Des actions concrètes basées sur TES vraies données, pas des conseils génériques.
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PRIVACY -->
+<section class="reveal">
+  <div class="section-label">Confidentialité</div>
+  <h2 class="section-title">Tes données<br>t'appartiennent.</h2>
+
+  <div class="privacy-box">
+    <p style="color:var(--muted); font-size:15px; max-width:500px; line-height:1.7;">
+      On comprend. Tes SMS sont ultra-personnels. C'est pourquoi on a conçu MemoryCoach avec la confidentialité comme priorité absolue — pas comme une case à cocher.
+    </p>
+    <div class="privacy-items">
+      <div class="privacy-item">
+        <div class="privacy-check">✓</div>
+        <p><strong>Analyse 100% locale</strong><br>Tes messages ne quittent jamais ton appareil.</p>
+      </div>
+      <div class="privacy-item">
+        <div class="privacy-check">✓</div>
+        <p><strong>Suppression immédiate</strong><br>Le fichier est supprimé dès que le rapport est généré.</p>
+      </div>
+      <div class="privacy-item">
+        <div class="privacy-check">✓</div>
+        <p><strong>Zéro revente de données</strong><br>On ne vend, partage, ou monétise rien. Jamais.</p>
+      </div>
+      <div class="privacy-item">
+        <div class="privacy-check">✓</div>
+        <p><strong>Conforme RGPD</strong><br>Hébergé en France. Données chiffrées. Droit à l'oubli garanti.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PRICING -->
+<section class="reveal">
+  <div class="section-label">Tarifs</div>
+  <h2 class="section-title">Simple.<br>Abordable.</h2>
+
+  <div class="pricing-cards">
+    <div class="pricing-card">
+      <div class="pricing-name">Découverte</div>
+      <div class="pricing-price">4<span>,99€</span></div>
+      <div class="pricing-desc">Un rapport complet, une seule fois.</div>
+      <ul class="pricing-features">
+        <li>Analyse complète de tes SMS</li>
+        <li>Rapport PDF téléchargeable</li>
+        <li>Profil de personnalité</li>
+        <li>Top 5 relations analysées</li>
+      </ul>
+    </div>
+    <div class="pricing-card featured">
+      <div class="featured-badge">⭐ Le plus populaire</div>
+      <div class="pricing-name">Mensuel</div>
+      <div class="pricing-price">9<span>,99€/mois</span></div>
+      <div class="pricing-desc">Suivi en continu de ton évolution.</div>
+      <ul class="pricing-features">
+        <li>Rapports illimités</li>
+        <li>Suivi mensuel de tes progrès</li>
+        <li>Alertes schémas répétitifs</li>
+        <li>Plan d'action 30 jours</li>
+        <li>Mode couple (2 profils)</li>
+      </ul>
+    </div>
+    <div class="pricing-card">
+      <div class="pricing-name">Annuel</div>
+      <div class="pricing-price">79<span>€/an</span></div>
+      <div class="pricing-desc">Économise 40% vs mensuel.</div>
+      <ul class="pricing-features">
+        <li>Tout le plan mensuel</li>
+        <li>Rapport bilan annuel</li>
+        <li>Accès prioritaire aux nouvelles fonctionnalités</li>
+        <li>Support prioritaire</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CTA FINAL -->
+<div class="cta-final reveal">
+  <h2>Prêt à te découvrir<br><em>vraiment ?</em></h2>
+  <p>Rejoins les premiers à accéder à MemoryCoach. Places limitées.</p>
+
+  <div class="waitlist-form" id="formWrap2" style="margin: 0 auto 16px; justify-content: center;">
+    <input type="email" id="emailInput2" placeholder="ton@email.com" />
+    <button onclick="window.location.href='paiement.html'">Commencer maintenant →</button>
+  </div>
+  <div class="success-msg" id="successMsg2" style="margin: 0 auto;">
+    
+  </div>
+  <p style="font-size:12px; color:var(--muted); margin-top:12px;">🔒 Gratuit · Zéro spam · Désabonnement en 1 clic</p>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 MemoryCoach · Fait avec ❤️ en France</p>
+  <div class="footer-links">
+    <a href="#">Confidentialité</a>
+    <a href="#">CGU</a>
+    <a href="#">Contact</a>
+  </div>
+</footer>
+
+<script>
+  // Counter animation
+  function animateCount(el, target, duration) {
+    let start = 0;
+    const step = target / (duration / 16);
+    const timer = setInterval(() => {
+      start += step;
+      if (start >= target) { el.textContent = target; clearInterval(timer); return; }
+      el.textContent = Math.floor(start);
+    }, 16);
+  }
+  setTimeout(() => animateCount(document.getElementById('cnt1'), 247, 2000), 800);
+
+  // Waitlist form
+  function joinWaitlist() {
+    const email = document.getElementById('emailInput').value;
+    if (!email || !email.includes('@')) {
+      document.getElementById('emailInput').style.borderColor = '#ef4444';
+      setTimeout(() => document.getElementById('emailInput').style.borderColor = '', 2000);
+      return;
+    }
+    document.getElementById('formWrap').style.display = 'none';
+    document.getElementById('successMsg').style.display = 'block';
+    animateCount(document.getElementById('cnt1'), 248, 600);
+  }
+
+  function joinWaitlist2() {
+    const email = document.getElementById('emailInput2').value;
+    if (!email || !email.includes('@')) {
+      document.getElementById('emailInput2').style.borderColor = '#ef4444';
+      setTimeout(() => document.getElementById('emailInput2').style.borderColor = '', 2000);
+      return;
+    }
+    document.getElementById('formWrap2').style.display = 'none';
+    document.getElementById('successMsg2').style.display = 'block';
+  }
+
+  // Enter key
+  document.getElementById('emailInput').addEventListener('keypress', e => { if (e.key === 'Enter') joinWaitlist(); });
+  document.getElementById('emailInput2').addEventListener('keypress', e => { if (e.key === 'Enter') joinWaitlist2(); });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

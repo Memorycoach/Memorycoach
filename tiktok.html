@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MemoryCoach — Scripts TikTok Viraux</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black:#08080c;--deep:#0e0e16;--card:#13131f;--card2:#17172a;
+    --border:#1e1e32;--gold:#f0c060;--gold2:#e8a830;
+    --cream:#f5f0e8;--muted:#6b6b88;--text:#e8e8f0;
+    --green:#4ade80;--red:#f87171;--pink:#f472b6;--blue:#60a5fa;
+    --tiktok:#ff0050;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--black);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+  body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:1000;opacity:0.4;}
+
+  .app{max-width:800px;margin:0 auto;padding:0 20px 80px;position:relative;z-index:1;}
+
+  header{display:flex;justify-content:space-between;align-items:center;padding:24px 0 32px;border-bottom:1px solid var(--border);margin-bottom:40px;}
+  .logo{font-family:'Playfair Display',serif;font-size:22px;color:var(--gold);}
+  .logo span{color:var(--cream);}
+  .tiktok-badge{display:flex;align-items:center;gap:6px;background:rgba(255,0,80,0.1);border:1px solid rgba(255,0,80,0.3);padding:6px 14px;border-radius:20px;font-size:12px;color:var(--tiktok);font-weight:600;}
+
+  /* HERO */
+  .hero{text-align:center;margin-bottom:48px;}
+  .hero h1{font-family:'Playfair Display',serif;font-size:clamp(28px,4vw,46px);letter-spacing:-1.5px;line-height:1.1;margin-bottom:12px;}
+  .hero h1 em{font-style:italic;color:var(--gold);}
+  .hero p{font-size:15px;color:var(--muted);max-width:500px;margin:0 auto;line-height:1.7;}
+
+  /* STRATEGY STRIP */
+  .strategy-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:48px;}
+  .stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 16px;text-align:center;}
+  .stat-num{font-family:'Playfair Display',serif;font-size:28px;color:var(--gold);line-height:1;}
+  .stat-label{font-size:12px;color:var(--muted);margin-top:5px;}
+
+  /* TABS */
+  .tabs{display:flex;gap:6px;margin-bottom:28px;overflow-x:auto;padding-bottom:4px;}
+  .tab{
+    background:var(--card);border:1px solid var(--border);
+    border-radius:20px;padding:8px 18px;
+    font-size:13px;font-weight:600;color:var(--muted);
+    cursor:pointer;transition:all 0.2s;white-space:nowrap;flex-shrink:0;
+  }
+  .tab:hover{border-color:rgba(240,192,96,0.4);color:var(--text);}
+  .tab.active{background:var(--gold);border-color:var(--gold);color:var(--black);}
+
+  /* SCRIPT CARD */
+  .script-card{
+    background:var(--card);border:1px solid var(--border);
+    border-radius:20px;padding:28px;margin-bottom:16px;
+    transition:border-color 0.2s;
+  }
+  .script-card:hover{border-color:rgba(240,192,96,0.2);}
+
+  .script-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;gap:12px;}
+  .script-meta{}
+  .script-num{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+  .script-title{font-family:'Playfair Display',serif;font-size:20px;letter-spacing:-0.3px;}
+  .script-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+  .badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+  .badge-viral{background:rgba(255,0,80,0.1);color:var(--tiktok);border:1px solid rgba(255,0,80,0.2);}
+  .badge-views{background:rgba(240,192,96,0.1);color:var(--gold);border:1px solid rgba(240,192,96,0.2);}
+  .badge-duration{background:rgba(96,165,250,0.1);color:var(--blue);border:1px solid rgba(96,165,250,0.2);}
+  .badge-type{background:rgba(74,222,128,0.1);color:var(--green);border:1px solid rgba(74,222,128,0.2);}
+
+  .copy-btn{
+    background:var(--card2);border:1px solid var(--border);
+    border-radius:10px;padding:8px 14px;
+    color:var(--muted);font-family:'DM Sans',sans-serif;
+    font-size:12px;font-weight:600;cursor:pointer;
+    transition:all 0.2s;white-space:nowrap;flex-shrink:0;
+  }
+  .copy-btn:hover{border-color:var(--gold);color:var(--gold);}
+  .copy-btn.copied{background:rgba(74,222,128,0.1);border-color:var(--green);color:var(--green);}
+
+  /* SCRIPT BODY */
+  .script-section{margin-bottom:16px;}
+  .section-label{
+    font-size:11px;font-weight:700;color:var(--gold);
+    letter-spacing:0.8px;text-transform:uppercase;
+    margin-bottom:8px;display:flex;align-items:center;gap:6px;
+  }
+  .hook-box{
+    background:linear-gradient(135deg,rgba(255,0,80,0.08),rgba(240,192,96,0.05));
+    border:1px solid rgba(255,0,80,0.2);
+    border-radius:12px;padding:16px;
+    font-size:15px;font-weight:600;line-height:1.6;
+    color:var(--cream);
+  }
+  .script-text{
+    background:var(--card2);border-radius:12px;padding:16px;
+    font-size:14px;line-height:1.8;color:var(--text);
+    white-space:pre-wrap;
+  }
+  .script-text .timestamp{color:var(--gold);font-weight:700;font-size:12px;}
+  .script-text .action{color:var(--blue);font-style:italic;}
+  .cta-box{
+    background:rgba(240,192,96,0.08);border:1px solid rgba(240,192,96,0.25);
+    border-radius:12px;padding:14px 16px;
+    font-size:14px;font-weight:600;color:var(--gold);
+  }
+  .hashtags{
+    background:var(--card2);border-radius:12px;padding:12px 16px;
+    font-size:13px;color:var(--blue);line-height:1.8;word-break:break-all;
+  }
+
+  /* TIPS */
+  .tips-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px;}
+  .tip-card{
+    background:var(--card);border:1px solid var(--border);
+    border-radius:14px;padding:18px 16px;
+    transition:border-color 0.2s,transform 0.2s;
+  }
+  .tip-card:hover{border-color:rgba(240,192,96,0.3);transform:translateY(-2px);}
+  .tip-icon{font-size:24px;margin-bottom:10px;}
+  .tip-card h4{font-size:14px;font-weight:700;margin-bottom:6px;}
+  .tip-card p{font-size:13px;color:var(--muted);line-height:1.6;}
+
+  /* CALENDAR */
+  .calendar{display:flex;flex-direction:column;gap:10px;}
+  .cal-week{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;}
+  .cal-week-title{font-size:12px;font-weight:700;color:var(--gold);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:12px;}
+  .cal-days{display:flex;flex-direction:column;gap:8px;}
+  .cal-day{display:flex;align-items:center;gap:12px;font-size:13px;}
+  .cal-day-name{width:30px;font-weight:700;color:var(--muted);flex-shrink:0;}
+  .cal-content{flex:1;background:var(--card2);border-radius:8px;padding:8px 12px;color:var(--text);}
+  .cal-content span{color:var(--gold);font-size:11px;font-weight:600;margin-right:8px;}
+  .cal-rest{color:var(--muted);font-style:italic;}
+
+  /* SCRIPT TABS */
+  .tab-content{display:none;}
+  .tab-content.active{display:block;animation:fadeIn 0.3s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+  @media(max-width:600px){
+    .script-header{flex-direction:column;}
+    .copy-btn{align-self:flex-start;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="logo">Memory<span>Coach</span></div>
+    <div class="tiktok-badge">🎬 Stratégie TikTok</div>
+  </header>
+
+  <div class="hero">
+    <h1>5 scripts <em>viraux</em><br>prêts à filmer</h1>
+    <p>Ces scripts sont conçus pour exploser sur TikTok en 2026. Copie, filme, poste. Les premiers clients arrivent en 48h.</p>
+  </div>
+
+  <!-- STATS -->
+  <div class="strategy-strip">
+    <div class="stat-card">
+      <div class="stat-num">500K+</div>
+      <div class="stat-label">Vues potentielles par vidéo</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">3-5%</div>
+      <div class="stat-label">Taux de conversion moyen</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">48h</div>
+      <div class="stat-label">Avant les premiers clients</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">0€</div>
+      <div class="stat-label">Budget pub nécessaire</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('scripts')">📝 Scripts</div>
+    <div class="tab" onclick="switchTab('tips')">💡 Conseils tournage</div>
+    <div class="tab" onclick="switchTab('calendar')">📅 Calendrier 30 jours</div>
+  </div>
+
+  <!-- ══════════════════════════════
+       TAB: SCRIPTS
+  ══════════════════════════════ -->
+  <div class="tab-content active" id="tab-scripts">
+
+    <!-- SCRIPT 1 -->
+    <div class="script-card">
+      <div class="script-header">
+        <div class="script-meta">
+          <div class="script-num">Vidéo 01 · À poster en premier</div>
+          <div class="script-title">« J'ai analysé 3 ans de mes SMS »</div>
+          <div class="script-badges">
+            <span class="badge badge-viral">🔥 Viral</span>
+            <span class="badge badge-views">500K-2M vues</span>
+            <span class="badge badge-duration">⏱ 45-60 sec</span>
+            <span class="badge badge-type">Storytelling</span>
+          </div>
+        </div>
+        <button class="copy-btn" onclick="copyScript(this, 'script1')">📋 Copier</button>
+      </div>
+
+      <div class="script-section">
+        <div class="section-label">🎣 Hook (0-3 sec)</div>
+        <div class="hook-box">« Une IA a analysé 3 ans de mes SMS et m'a dit des choses que même mon psy ne savait pas. »</div>
+      </div>
+
+      <div class="script-section">
+        <div class="section-label">📜 Script complet</div>
+        <div class="script-text" id="script1"><span class="timestamp">[0-3s]</span> <span class="action">(regard caméra, ton sérieux)</span>
+Une IA a analysé 3 ans de mes SMS et m'a dit des choses que même mon psy ne savait pas.
+
+<span class="timestamp">[3-10s]</span> <span class="action">(montrer son téléphone)</span>
+J'ai exporté mes SMS — 2 847 messages — et je les ai passés dans une IA spécialisée.
+
+<span class="timestamp">[10-20s]</span> <span class="action">(montrer écran avec résultats floutés)</span>
+Ce qu'elle a trouvé m'a choqué.
+
+Elle a détecté que j'initie le contact en premier dans 78% de mes relations.
+Que je texte mes messages importants après 22h.
+Et qu'une personne dans ma vie génère 70% de mes messages négatifs.
+
+<span class="timestamp">[20-35s]</span> <span class="action">(ton plus personnel)</span>
+La personne qui me drainait ? Je m'en doutais. Mais voir les chiffres écrits noir sur blanc...
+ça change quelque chose dans ta tête.
+
+<span class="timestamp">[35-45s]</span> <span class="action">(retour face caméra)</span>
+En 30 secondes, t'as un rapport complet sur ta personnalité basé sur TES vraies conversations.
+Pas un test générique. Tes données. Ta vie.
+
+<span class="timestamp">[45-55s]</span> <span class="action">(CTA direct)</span>
+Le lien est dans ma bio. Et franchement… t'as peut-être pas envie de savoir. 👀</div>
+      </div>
+
+      <div class="script-section">
+        <div class="section-label">🎯 Call-to-Action</div>
+        <div class="cta-box">« Le lien est dans ma bio — mais prépare-toi, certains résultats font mal 👀 »</div>
+      </div>
+
+      <div class="script-section">
+        <div class="section-label">#️⃣ Hashtags</div>
+        <div class="hashtags">#développementpersonnel #psychologie #SMS #relationstoxiques #IA #selfcare #relations #coaching #mentalhealth #fyp #pourtoi #viral #découverte #personnalité</div>
+      </div>
+    </div>
+
+    <!-- SCRIPT 2 -->
+    <div class="script-card">
+      <div class="script-header">
+        <div class="script-meta">
+          <div class="script-num">Vidéo 02 · J+2</div>
+          <div class="script-title">« Les 3 types de personnes dans tes SMS »</div>
+          <div class="script-badges">
+            <span class="badge badge-viral">🔥 Très viral</span>
+            <span class="badge badge-views">200K-1M vues</span>
+            <span class="badge badge-duration">⏱ 30-40 sec</span>
+            <span class="badge badge-type">Éducatif</span>
+          </div>
+        </div>
+        <button class="copy-btn" onclick="copyScript(this, 'script2')">📋 Copier</button>
+      </div>
+
+      <div class="script-section">
+        <div class="section-label">🎣 Hook (0-3 sec)</div>
+        <div class="hook-box">« Dans tes SMS, il y a exactement 3 types de personnes. Et l'une d'elles te détruit en silence. »</div>
+      </div>
+
+      <div class="script-section">
+        <div class="section-label">📜 Script complet</div>
+        <div class="script-text" id="script2"><span class="timestamp">[0-3s]</span>
+Dans tes SMS, il y a exactement 3 types de personnes.
+Et l'une d'elles te détruit en silence.
+
+<span class="timestamp">[3-12s]</span> <span class="action">(lever 1 doigt)</span>
+Type 1 : Les NOURRISSANTS.
+Leurs messages te donnent de l'énergie. Tu souris en voyant leur nom.
+Tu peux compter sur une main combien t'en as.
+
+<span class="timestamp">[12-22s]</span> <span class="action">(lever 2 doigts)</span>
+Type 2 : Les NEUTRES.
+Travail, logistique. Ni bien ni mal. La majorité de tes contacts.
+
+<span class="timestamp">[22-32s]</span> <span class="action">(lever 3 doigts, ton plus grave)</span>
+Type 3 : Les ÉNERGIVORES.
+Leurs messages te font soupirer avant même de lire.
+Tu te sens coupable, stressé, épuisé après chaque échange.
+
+Et le truc flippant ? <span class="action">(pause)</span>
+La plupart des gens ont 1 à 2 énergivores… et c'est souvent de la famille.
+
+<span class="timestamp">[32-40s]</span> <span class="action">(CTA)</span>
+Une IA peut te dire exactement qui est dans quelle catégorie dans tes SMS.
+Lien en bio. Certains vont avoir une surprise.</div>
+      </div>
+
+      <div class="script-section">
+        <div class="section-label">🎯 Call-to-Action</div>
+        <div class="cta-box">« Commente le type de la personne qui te vient en tête là 👇 »</div>
+      </div>
+
+      <div class="script-section">
+        <div class="section-label">#️⃣ Hashtags</div>
+        <div class="hashtags">#relationstoxiques #énergivore #psychologie #famille #amitié #selfcare #mentalhealth #développementpersonnel #coaching #fyp #pourtoi #relations #toxique</div>
+      </div>
+    </div>
+
+    <!-- SCRIPT 3 -->
+    <div class="script-card">
+      <div class="script-header">
+        <div class="script-meta">
+          <div class="script-num">Vidéo 03 · J+4</div>
+          <div class="script-title">« Ce que tes SMS disent quand tu dors »</div>
+          <div class="script-badges">
+            <span class="badge badge-viral">⚡ Fort potentiel</span>
+            <span class="badge badge-views">100K-500K vues</span>
+            <span class="badge badge-duration">⏱ 25-35 sec</span>
+            <span class="badge badge-type">Curiosité</span>
+          </div>
+        </div>
+        <button class="copy-btn" onclick="copyScript(this, 'script3')">📋 Copier</button>
+      </div>
+
+      <div class="script-section">
+        <div class="section-label">🎣 Hook (0-3 sec)</div>
+        <div class="hook-box">« L'heure à laquelle tu envoies tes SMS dit TOUT sur ton état émotionnel. »</div>
+      </div>
+
+      <div class="script-section">
+        <div class="section-label">📜 Script complet</div>
+        <div class="script-text" id="script3"><span class="timestamp">[0-3s]</span>
+L'heure à laquelle tu envoies tes SMS dit TOUT sur ton état émotionnel.
+
+<span class="timestamp">[3-15s]</span>
+Si tu textes entre 7h et 9h → tu es organisé, tu gères.
+
+Si tu textes entre 12h et 14h → messages pratiques, t'es en mode survie.
+
+Si tu textes entre 22h et minuit → <span class="action">(pause)</span>
+là, c'est ton moi émotionnel qui parle.
+C'est là que tu envoies les messages dont tu te repens le lendemain.
+Que tu réouvres des conversations que tu aurais dû laisser fermées.
+
+<span class="timestamp">[15-25s]</span>
+73% des gens envoient leurs messages les plus importants après 21h.
+Quand t'es fatigué. Quand tu gardes moins.
+Quand tes émotions prennent le dessus sur ta raison.
+
+<span class="timestamp">[25-33s]</span> <span class="action">(sourire)</span>
+Tu veux savoir à quelle heure tu envoies tes messages les plus chargés émotionnellement ?
+
+L'IA te le dit. Lien en bio.</div>
+      </div>
+
+      <div class="script-section">
+        <div class="section-label">🎯 Call-to-Action</div>
+        <div class="cta-box">« À quelle heure t'envoies tes messages importants ? Réponds en commentaire 👇 »</div>
+      </div>
+
+      <div class="script-section">
+        <div class="section-label">#️⃣ Hashtags</div>
+        <div class="hashtags">#psychologie #SMS #émotions #nuit #insomnie #relations #comportement #mentalhealth #selfcare #développementpersonnel #fyp #viral #habitudes</div>
+      </div>
+    </div>
+
+    <!-- SCRIPT 4 -->
+    <div class="script-card">
+      <div class="script-header">
+        <div class="script-meta">
+          <div class="script-num">Vidéo 04 · J+7</div>
+          <div class="script-title">« POV : tu vois enfin qui t'aime vraiment »</div>
+          <div class="script-badges">
+            <span class="badge badge-viral">💥 Très émotionnel</span>
+            <span class="badge badge-views">300K-2M vues</span>
+            <span class="badge badge-duration">⏱ 30-40 sec</span>
+            <span class="badge badge-type">POV émotionnel</span>
+          </div>
+        </div>
+        <button class="copy-btn" onclick="copyScript(this, 'script4')">📋 Copier</button>
+      </div>
+
+      <div class="script-section">
+        <div class="section-label">🎣 Hook (0-3 sec)</div>
+        <div class="hook-box">« POV : une IA analyse tes SMS et te montre qui t'aime vraiment vs qui fait semblant. »</div>
+      </div>
+
+      <div class="script-section">
+        <div class="section-label">📜 Script complet</div>
+        <div class="script-text" id="script4"><span class="timestamp">[0-3s]</span> <span class="action">(texte à l'écran : POV)</span>
+POV : une IA analyse tes SMS et te montre qui t'aime vraiment vs qui fait semblant.
+
+<span class="timestamp">[3-15s]</span> <span class="action">(voix posée, lente)</span>
+Elle regarde qui initie le contact en premier.
+Qui répond vite vs qui te laisse en attente des heures.
+Qui te contacte SEULEMENT quand ils ont besoin de quelque chose.
+
+<span class="timestamp">[15-25s]</span> <span class="action">(ton plus personnel)</span>
+Et le moment le plus dur ?
+
+Réaliser que cette personne dont tu pensais être proche...
+elle t'a contacté 47 fois cette année.
+Toi, tu l'as contactée 312 fois.
+
+<span class="timestamp">[25-33s]</span> <span class="action">(regard direct caméra)</span>
+Les chiffres ne mentent pas.
+Les gens te montrent toujours qui ils sont — dans leurs SMS.
+
+T'as juste besoin de regarder.
+
+<span class="timestamp">[33-40s]</span>
+Lien dans ma bio pour voir la réalité de tes relations. 
+Spoiler : certaines vont te faire mal. 🖤</div>
+      </div>
+
+      <div class="script-section">
+        <div class="section-label">🎯 Call-to-Action</div>
+        <div class="cta-box">« Tu as une personne en tête là ? Commente 🖤 si oui »</div>
+      </div>
+
+      <div class="script-section">
+        <div class="section-label">#️⃣ Hashtags</div>
+        <div class="hashtags">#pov #relations #amour #amitié #relationstoxiques #vérité #mentalhealth #réalité #développementpersonnel #psychologie #fyp #pourtoi #émotions #coeur</div>
+      </div>
+    </div>
+
+    <!-- SCRIPT 5 -->
+    <div class="script-card">
+      <div class="script-header">
+        <div class="script-meta">
+          <div class="script-num">Vidéo 05 · J+10</div>
+          <div class="script-title">« Le résultat qui m'a le plus choqué »</div>
+          <div class="script-badges">
+            <span class="badge badge-viral">🎯 Conversion</span>
+            <span class="badge badge-views">50K-300K vues</span>
+            <span class="badge badge-duration">⏱ 45-60 sec</span>
+            <span class="badge badge-type">Résultats réels</span>
+          </div>
+        </div>
+        <button class="copy-btn" onclick="copyScript(this, 'script5')">📋 Copier</button>
+      </div>
+
+      <div class="script-section">
+        <div class="section-label">🎣 Hook (0-3 sec)</div>
+        <div class="hook-box">« Le résultat de mon analyse SMS qui m'a le plus choqué — je m'y attendais pas du tout. »</div>
+      </div>
+
+      <div class="script-section">
+        <div class="section-label">📜 Script complet</div>
+        <div class="script-text" id="script5"><span class="timestamp">[0-3s]</span>
+Le résultat de mon analyse SMS qui m'a le plus choqué.
+Je m'y attendais vraiment pas.
+
+<span class="timestamp">[3-18s]</span> <span class="action">(montrer l'écran — résultat flou/masqué)</span>
+J'ai passé 2 ans de SMS dans MemoryCoach.
+847 messages. 5 relations principales.
+
+Parmi les résultats : mon score d'assertivité.
+35 sur 100.
+
+35. <span class="action">(pause)</span>
+
+Ça veut dire que dans presque toutes mes conversations,
+je dis rarement ce que je pense vraiment.
+Je tourne autour. J'attends. J'espère que l'autre comprendra.
+
+<span class="timestamp">[18-30s]</span>
+Et là j'ai relu des échanges que je connaissais par cœur.
+Et j'ai vu que c'était vrai.
+Partout. Tout le temps. Avec tout le monde.
+
+<span class="timestamp">[30-42s]</span>
+Le plan d'action que l'IA m'a donné :
+Semaine 1 — juste observer sans changer.
+Semaine 2 — exprimer 1 besoin direct par jour.
+Semaine 3 — poser une vraie limite.
+
+<span class="timestamp">[42-55s]</span> <span class="action">(CTA sincère)</span>
+J'en suis à la semaine 3 et franchement...
+les gens autour de moi ont remarqué quelque chose.
+
+Si tu veux le même rapport sur toi : lien en bio.
+Premier rapport à 4,99€. Vaut largement le coup. 🔥</div>
+      </div>
+
+      <div class="script-section">
+        <div class="section-label">🎯 Call-to-Action</div>
+        <div class="cta-box">« Ton score d'assertivité serait combien selon toi ? Commente un chiffre entre 0 et 100 👇 »</div>
+      </div>
+
+      <div class="script-section">
+        <div class="section-label">#️⃣ Hashtags</div>
+        <div class="hashtags">#assertivité #développementpersonnel #résultats #transformation #coaching #mentalhealth #croissancepersonnelle #relations #communication #fyp #pourtoi #changement</div>
+      </div>
+    </div>
+
+  </div><!-- /tab-scripts -->
+
+  <!-- ══════════════════════════════
+       TAB: TIPS
+  ══════════════════════════════ -->
+  <div class="tab-content" id="tab-tips">
+
+    <div class="tips-grid">
+      <div class="tip-card">
+        <div class="tip-icon">📱</div>
+        <h4>Filme en vertical</h4>
+        <p>9:16 obligatoire. Cadre ton visage au centre-haut. Laisse de l'espace en bas pour les sous-titres automatiques.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">💡</div>
+        <h4>Lumière naturelle</h4>
+        <p>Face à une fenêtre, lumière du jour. Évite le rétroéclairage. Un ring light basique à 20€ fait l'affaire le soir.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🎤</div>
+        <h4>Son avant tout</h4>
+        <p>Le son mauvais = les gens scrollent. Filme dans une pièce calme ou investis 15€ dans un micro jack pour smartphone.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">👁️</div>
+        <h4>Le hook = tout</h4>
+        <p>Les 3 premières secondes décident de tout. Commence DANS l'action. Jamais "salut c'est moi et aujourd'hui je vais vous parler de..."</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">✂️</div>
+        <h4>Coupe les silences</h4>
+        <p>Chaque pause de plus de 0,5 sec doit être coupée au montage. CapCut (gratuit) détecte les silences automatiquement.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">📝</div>
+        <h4>Sous-titres auto</h4>
+        <p>Active les sous-titres automatiques TikTok OU utilise CapCut. 80% des gens regardent sans le son.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">⏰</div>
+        <h4>Meilleurs horaires</h4>
+        <p>Poste entre 18h-20h ou 21h-23h en semaine. Le week-end, 10h-12h performe bien. Teste et observe tes stats.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">💬</div>
+        <h4>Réponds à TOUS</h4>
+        <p>Les 30 premières minutes après la publication sont cruciales. Réponds à chaque commentaire pour booster l'algorithme.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🔁</div>
+        <h4>Réutilise les commentaires</h4>
+        <p>Un commentaire intéressant = une nouvelle vidéo. "Quelqu'un m'a demandé si..." est un format qui cartonne.</p>
+      </div>
+    </div>
+
+    <div style="background:var(--card);border:1px solid rgba(240,192,96,0.2);border-radius:16px;padding:24px;margin-top:8px;">
+      <h3 style="font-family:'Playfair Display',serif;font-size:20px;margin-bottom:16px;">🎬 Setup minimaliste recommandé</h3>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-bottom:1px solid var(--border);">
+          <span style="color:var(--muted)">Smartphone récent (déjà le tien)</span>
+          <span style="color:var(--gold);font-weight:700;">0€</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-bottom:1px solid var(--border);">
+          <span style="color:var(--muted)">CapCut (montage gratuit)</span>
+          <span style="color:var(--gold);font-weight:700;">0€</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-bottom:1px solid var(--border);">
+          <span style="color:var(--muted)">Ring light basique (Amazon)</span>
+          <span style="color:var(--gold);font-weight:700;">~20€</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-bottom:1px solid var(--border);">
+          <span style="color:var(--muted)">Micro jack smartphone</span>
+          <span style="color:var(--gold);font-weight:700;">~15€</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:14px;padding:8px 0;">
+          <span style="font-weight:700;">Total setup complet</span>
+          <span style="color:var(--green);font-weight:700;font-size:16px;">~35€</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       TAB: CALENDAR
+  ══════════════════════════════ -->
+  <div class="tab-content" id="tab-calendar">
+
+    <div style="background:rgba(240,192,96,0.05);border:1px solid rgba(240,192,96,0.2);border-radius:14px;padding:18px 20px;margin-bottom:20px;">
+      <p style="font-size:14px;color:var(--muted);line-height:1.7;">
+        <strong style="color:var(--gold)">La règle d'or :</strong> 3 vidéos par semaine minimum les 2 premières semaines pour que l'algo TikTok te référence. Ensuite 2 suffisent. La régularité > la perfection.
+      </p>
+    </div>
+
+    <div class="calendar">
+      <div class="cal-week">
+        <div class="cal-week-title">Semaine 1 — Lancement</div>
+        <div class="cal-days">
+          <div class="cal-day"><span class="cal-day-name">LUN</span><div class="cal-content"><span>Vidéo 1</span>« J'ai analysé 3 ans de mes SMS » → le plus viral, commence par celui-là</div></div>
+          <div class="cal-day"><span class="cal-day-name">MAR</span><div class="cal-content cal-rest">📊 Analyse les stats de la vidéo 1 — note ce qui marche</div></div>
+          <div class="cal-day"><span class="cal-day-name">MER</span><div class="cal-content"><span>Vidéo 2</span>« Les 3 types de personnes dans tes SMS »</div></div>
+          <div class="cal-day"><span class="cal-day-name">JEU</span><div class="cal-content cal-rest">💬 Réponds à tous les commentaires des 2 premières vidéos</div></div>
+          <div class="cal-day"><span class="cal-day-name">VEN</span><div class="cal-content"><span>Vidéo 3</span>« Ce que tes SMS disent quand tu dors »</div></div>
+          <div class="cal-day"><span class="cal-day-name">SAM</span><div class="cal-content cal-rest">🔗 Mets le lien MemoryCoach dans ta bio si pas encore fait</div></div>
+          <div class="cal-day"><span class="cal-day-name">DIM</span><div class="cal-content cal-rest">😴 Repos — prépare la semaine 2 mentalement</div></div>
+        </div>
+      </div>
+
+      <div class="cal-week">
+        <div class="cal-week-title">Semaine 2 — Momentum</div>
+        <div class="cal-days">
+          <div class="cal-day"><span class="cal-day-name">LUN</span><div class="cal-content"><span>Vidéo 4</span>« POV : tu vois enfin qui t'aime vraiment »</div></div>
+          <div class="cal-day"><span class="cal-day-name">MER</span><div class="cal-content"><span>Vidéo 5</span>« Le résultat qui m'a le plus choqué » → pousse vers la vente</div></div>
+          <div class="cal-day"><span class="cal-day-name">VEN</span><div class="cal-content"><span>Bonus</span>Réponds à un commentaire en vidéo → format "réponse" TikTok</div></div>
+        </div>
+      </div>
+
+      <div class="cal-week">
+        <div class="cal-week-title">Semaine 3-4 — Scalabilité</div>
+        <div class="cal-days">
+          <div class="cal-day"><span class="cal-day-name">S3</span><div class="cal-content"><span>2 vidéos</span>Adapte selon les commentaires reçus — crée du contenu sur ce que les gens demandent</div></div>
+          <div class="cal-day"><span class="cal-day-name">S4</span><div class="cal-content"><span>2 vidéos</span>Témoignage d'un premier client (avec permission) + "questions fréquentes"</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OBJECTIFS -->
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-top:16px;">
+      <h3 style="font-size:16px;font-weight:700;margin-bottom:16px;">📈 Objectifs réalistes</h3>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:10px 0;border-bottom:1px solid var(--border);">
+          <span style="color:var(--muted)">Fin semaine 1</span>
+          <span>500-2 000 abonnés · <strong style="color:var(--gold)">5-20 ventes</strong></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:10px 0;border-bottom:1px solid var(--border);">
+          <span style="color:var(--muted)">Fin semaine 2</span>
+          <span>1 000-5 000 abonnés · <strong style="color:var(--gold)">20-80 ventes</strong></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:10px 0;border-bottom:1px solid var(--border);">
+          <span style="color:var(--muted)">Fin mois 1</span>
+          <span>2 000-10 000 abonnés · <strong style="color:var(--gold)">50-200 ventes</strong></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:10px 0;">
+          <span style="color:var(--muted)">Revenus mois 1 (estimation)</span>
+          <span style="color:var(--green);font-weight:700;font-size:16px;">250€ → 2 000€</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /tab-calendar -->
+
+</div><!-- /app -->
+
+<script>
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    const names = ['scripts','tips','calendar'];
+    t.classList.toggle('active', names[i] === name);
+  });
+  document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+function copyScript(btn, id) {
+  const el = document.getElementById(id);
+  // Strip HTML tags for plain text
+  const text = el.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✅ Copié !';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = '📋 Copier';
+      btn.classList.remove('copied');
+    }, 2000);
+  }).catch(() => {
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.textContent = '✅ Copié !';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = '📋 Copier';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>
